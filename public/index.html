@@ -2667,5 +2667,53 @@ scene.flightCine=()=>`<section class="fjc" id="fjc" data-state="loading" aria-la
 const _fx=fx;fx=function(){_fx.apply(this,arguments);try{init()}catch(e){console.warn('[flight]',e)}};
 })();
 </script>
+<style id="hotel-full-hero">
+/* ===== Hotels: full-screen hotel visual with a glass panel on top ===== */
+.hfull{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:100svh;min-height:560px;overflow:hidden;isolation:isolate;margin-bottom:28px}
+.hfull>.cx.cxh{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+.hfull::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(0,0,0,.45),rgba(0,0,0,.08) 30%,rgba(0,0,0,.12) 65%,var(--bg) 100%)}
+.hfull>.cx .gp.a1{left:24px!important;right:auto!important;top:auto!important;bottom:96px!important;z-index:4}
+.hfull>.cx .gp.a2{right:24px!important;left:auto!important;top:auto!important;bottom:96px!important;z-index:4}
+.hglass{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-46%);width:min(760px,calc(100vw - 32px));
+  padding:34px 34px 30px;border-radius:28px;text-align:center;color:#fff;
+  background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.08));
+  border:1px solid rgba(255,255,255,.32);box-shadow:0 24px 60px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+.hglass .hero{padding:0!important;margin:0!important;max-width:none!important}
+.hglass .hero h1{color:#fff!important;margin:0!important;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.hglass .hero h1 *{color:#fff!important}
+.hglass .hero p{color:rgba(255,255,255,.92)!important;margin:12px 0 0!important;font-size:17px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hglass .fstrip{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 0!important;padding:0!important;max-width:none!important}
+.hglass .fstrip span{color:#fff!important;background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.34)!important;
+  border-radius:999px;padding:8px 14px;font-size:13px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hglass .hgo{margin-top:22px;border-radius:999px;padding:11px 22px;font:600 14px system-ui;cursor:pointer;border:1px solid #fff;background:#fff;color:#111}
+.hglass .hgo:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-width:860px){.hfull{min-height:600px}.hglass{padding:24px 18px 22px;top:52%}.hglass .hero p{font-size:15px}
+  .hfull>.cx .gp.a1,.hfull>.cx .gp.a2{bottom:72px!important}.hfull>.cx .gp.a2{display:none}}
+@media (prefers-reduced-transparency:reduce){.hglass{background:rgba(20,20,24,.82);-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+<script>
+/* Hotels page: move the hotel visual into a full-screen layer and the heading + feature chips into a glass panel on top. */
+(function(){
+ function build(){
+  if((location.hash||'').slice(1)!=='hotels')return;
+  var app=document.getElementById('app');if(!app||app.querySelector('.hfull'))return;
+  var cx=app.querySelector('.cx.cxh'),hero=app.querySelector(':scope > .hero'),fs=app.querySelector(':scope > .fstrip');
+  if(!cx||!hero)return;
+  var wrap=document.createElement('section');wrap.className='hfull';wrap.setAttribute('aria-label','Hotels');
+  var glass=document.createElement('div');glass.className='hglass';
+  glass.appendChild(hero);if(fs)glass.appendChild(fs);
+  var go=document.createElement('button');go.type='button';go.className='hgo';go.textContent='Find a hotel ↓';
+  go.onclick=function(){var t=document.getElementById('hc');(t&&t.closest('.card')||t||app).scrollIntoView({behavior:'smooth',block:'start'})};
+  glass.appendChild(go);
+  app.insertBefore(wrap,app.firstChild);wrap.appendChild(cx);wrap.appendChild(glass);
+  var pt=parseFloat(getComputedStyle(app).paddingTop)||0;if(pt>0)wrap.style.marginTop=(-pt)+'px';
+ }
+ new MutationObserver(function(){clearTimeout(build.t);build.t=setTimeout(build,0)}).observe(document.getElementById('app')||document.body,{childList:true});
+ addEventListener('hashchange',function(){setTimeout(build,50)});
+ setTimeout(build,600);
+})();
+</script>
 <script src="/js/live.js" defer></script>
 </body></html>
