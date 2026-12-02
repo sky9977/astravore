@@ -2385,7 +2385,7 @@ if(!isLnd()&&!reduce.matches)popIn();
 /* Drop your own files next to the HTML (or change the paths) and they replace the animation automatically. */
 window.SWIPIT_MEDIA=Object.assign({
  grade:'natural', /* 'mono' = black-and-white grade to match the theme, 'natural' = original colours */
- flight:{video:['media/flights-4k.webm','media/flights-4k.mp4'],photos:['media/flights.jpg']},
+ flight:{video:['media/flights-4k.mp4'],photos:['media/flights.jpg']},
  hotel:{video:['media/hotel-4k.mp4'],photos:['media/hotel-1.jpg','media/hotel-2.jpg','media/hotel-3.jpg','media/hotel-4.jpg']}
 },window.SWIPIT_MEDIA||{});
 (function(){
@@ -2544,7 +2544,7 @@ html.fjc-back #chat,html.fjc-back .pbs{animation:fjcFade .7s backwards}
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),html=document.documentElement;
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
-const CFG=Object.assign({src:'media/flights-journey.mp4',small:'media/flights-journey-sm.mp4',poster:'media/flights-poster.jpg',fps:24,frames:190},(window.SWIPIT_MEDIA&&window.SWIPIT_MEDIA.flightCine)||{});
+const CFG=Object.assign({src:'media/flights-journey.mp4',small:'media/flights-journey-sm.mp4',poster:'media/flights.jpg',fps:24,frames:190},(window.SWIPIT_MEDIA&&window.SWIPIT_MEDIA.flightCine)||{});
 const legacy=typeof scene.flight==='function'?scene.flight:null;   /* the previous canvas hero, kept as a fallback */
 const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x;
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
@@ -2670,7 +2670,7 @@ const _fx=fx;fx=function(){_fx.apply(this,arguments);try{init()}catch(e){console
 <style id="hotel-full-hero">
 /* ===== Hotels: video plays behind the whole page; text slides in; content reveals on scroll ===== */
 .hbg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#0a0a0c}
-.hbg>.cx.cxh{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+.hbg>.cx{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important}
 .hbg>.cx .gp{display:none!important}
 .hbg::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.50),rgba(0,0,0,.18) 35%,rgba(0,0,0,.45) 75%,rgba(0,0,0,.70))}
 body.hpage #app,body.hpage footer{position:relative;z-index:1}
@@ -2691,14 +2691,16 @@ body.hpage #app,body.hpage footer{position:relative;z-index:1}
 /* reveal on scroll */
 body.hpage .hrv{opacity:0;transform:translateY(60px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
 body.hpage .hrv.on{opacity:1;transform:none}
-@media (max-width:860px){.hcopy .hero p{font-size:15px}}
+@media (max-width:860px){.hcopy .hero p{font-size:15px}.hbg>.cx.cxf video{object-position:80% 50%!important}}
 @media (prefers-reduced-motion:reduce){.hin,body.hpage .hrv{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}.hscroll{animation:none}}
 </style>
 <script>
-/* Hotels page: fixed background video for the whole page, slide-in heading, scroll animations. */
+/* Hotels + Flights pages: fixed background video for the whole page, slide-in heading, scroll animations. */
 (function(){
  var bg=null,io=null,mo=null;
- function onHotels(){return (location.hash||'').slice(1)==='hotels'}
+ var PAGES={hotels:{scene:'.cx.cxh',btn:'Find a hotel',target:'hc',label:'Hotels'},flights:{scene:'.cx.cxf',btn:'Find a flight',target:'ff',label:'Flights'}};
+ function cur(){return PAGES[(location.hash||'').slice(1)]||null}
+ function onHotels(){return !!cur()}
  function cleanup(){
   document.body.classList.remove('hpage');
   if(bg){bg.remove();bg=null}
@@ -2709,7 +2711,7 @@ body.hpage .hrv.on{opacity:1;transform:none}
  function build(){
   if(!onHotels()){cleanup();return}
   var app=document.getElementById('app');if(!app||app.querySelector('.hfull'))return;
-  var cx=app.querySelector('.cx.cxh'),hero=app.querySelector(':scope > .hero');
+  var cfg=cur();var cx=app.querySelector(cfg.scene),hero=app.querySelector(':scope > .hero');
   if(!cx||!hero)return;
   cleanup();
   document.body.classList.add('hpage');
@@ -2719,21 +2721,21 @@ body.hpage .hrv.on{opacity:1;transform:none}
   var fs=app.querySelector(':scope > .fstrip');if(fs)fs.remove();
   var st=app.querySelector(':scope > .stage');if(st)st.remove();
   // 3) full-screen opening with slide-in text
-  var wrap=document.createElement('section');wrap.className='hfull';wrap.setAttribute('aria-label','Hotels');
+  var wrap=document.createElement('section');wrap.className='hfull';wrap.setAttribute('aria-label',cfg.label);
   var copy=document.createElement('div');copy.className='hcopy';
   var h1=hero.querySelector('h1'),p=hero.querySelector('p');
   if(h1){h1.classList.add('hin');h1.style.animationDelay='.15s'}
   if(p){p.classList.add('hin');p.style.animationDelay='.45s'}
-  var go=document.createElement('button');go.type='button';go.className='hgo hin';go.style.animationDelay='.75s';go.textContent='Find a hotel ↓';
-  go.onclick=function(){var t=document.getElementById('hc');(t&&t.closest('.card')||t||app).scrollIntoView({behavior:'smooth',block:'start'})};
+  var go=document.createElement('button');go.type='button';go.className='hgo hin';go.style.animationDelay='.75s';go.textContent=cfg.btn+' ↓';
+  go.onclick=function(){var t=document.getElementById(cfg.target);(t&&t.closest('.card')||t||app).scrollIntoView({behavior:'smooth',block:'start'})};
   copy.appendChild(hero);copy.appendChild(go);wrap.appendChild(copy);
   var cue=document.createElement('div');cue.className='hscroll';cue.textContent='Scroll';wrap.appendChild(cue);
   app.insertBefore(wrap,app.firstChild);
   var pt=parseFloat(getComputedStyle(app).paddingTop)||0;if(pt>0)wrap.style.marginTop=(-pt)+'px';
   // 4) scroll animations: content slides up as it comes into view
   io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
-  [].forEach.call(app.querySelectorAll(':scope > .w > .card, #hr .card'),reveal);
-  var hr=document.getElementById('hr');
+  [].forEach.call(app.querySelectorAll(':scope > .w > .card, #hr .card, #fr .card'),reveal);
+  var hr=document.getElementById('hr')||document.getElementById('fr');
   if(hr){mo=new MutationObserver(function(){[].forEach.call(hr.querySelectorAll('.card'),reveal)});mo.observe(hr,{childList:true,subtree:true})}
   onScroll();
  }
