@@ -390,6 +390,78 @@ async function flightSearch(req) {
   return json(200, { offers });
 }
 
+// ---------- hotel search (OpenStreetMap) ----------
+// 1) Nominatim finds the place. 2) Nominatim searches "hotel" inside a box around it
+// (fast and reliable). 3) Only if that finds too few, the public Overpass servers are
+// tried as a backup. Results are cached for 6 hours. Nominatim's usage policy asks for
+// at most ~1 request/second and an identifying User-Agent, which this follows.
+const OSM_UA = "Swipit/1.0 (+https://swipit.in)";
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+const hotelCache = new Map();
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function nominatim(params) {
+  const r = await fetch("https://nominatim.openstreetmap.org/search?" + new URLSearchParams({ format: "json", ...params }),
+    { headers: { "User-Agent": OSM_UA, "Accept-Language": "en" }, signal: AbortSignal.timeout(9000) });
+  if (!r.ok) throw new Error("nominatim " + r.status);
+  return r.json();
+}
+
+async function overpassHotels(lat, lon) {
+  const q = `[out:json][timeout:10];nwr["tourism"="hotel"]["name"](around:6000,${lat},${lon});out center 40;`;
+  for (const url of OVERPASS) {
+    try {
+      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": OSM_UA },
+        body: "data=" + encodeURIComponent(q), signal: AbortSignal.timeout(6000) });
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (Array.isArray(j.elements)) return j.elements.map((e) => ({ name: e.tags?.name, lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon,
+        street: e.tags?.["addr:street"], suburb: e.tags?.["addr:suburb"], stars: e.tags?.stars }));
+    } catch {}
+  }
+  return [];
+}
+
+async function hotelSearch(req) {
+  const q = str(new URL(req.url).searchParams.get("q"), 100);
+  if (q.length < 2) throw new HttpError(400, "Type a city name.");
+  const key = q.toLowerCase();
+  const hit = hotelCache.get(key);
+  if (hit && Date.now() - hit.at < 6 * 3600e3) return json(200, hit.data);
+
+  let g;
+  try { g = (await nominatim({ q, limit: "1", addressdetails: "1" }))[0]; }
+  catch (e) { console.warn(e.message); throw new HttpError(503, "The map service is busy. Please try again in a minute."); }
+  if (!g) throw new HttpError(404, 'City not found. Try "City, Country".');
+
+  const lat = +g.lat, lon = +g.lon, ad = g.address || {};
+  // Search box: the place's own bounds (so a state like "Goa" covers its towns), kept between ~9 km and ~110 km.
+  const bb = (g.boundingbox || []).map(Number); // [south, north, west, east]
+  const half = (lo, hi) => Math.min(0.5, Math.max(0.08, Number.isFinite(lo) && Number.isFinite(hi) ? (hi - lo) / 2 : 0.08));
+  const dLat = half(bb[0], bb[1]), dLon = half(bb[2], bb[3]);
+  let raw = [];
+  try {
+    await pause(1000); // be polite to Nominatim (max ~1 request per second)
+    const r = await nominatim({ q: "hotel", limit: "40", bounded: "1", addressdetails: "1", extratags: "1",
+      viewbox: `${lon - dLon},${lat + dLat},${lon + dLon},${lat - dLat}` });
+    raw = r.filter((x) => x.class === "tourism" || x.type === "hotel").map((x) => ({
+      name: x.name, lat: +x.lat, lon: +x.lon, street: x.address?.road, suburb: x.address?.suburb || x.address?.neighbourhood, stars: x.extratags?.stars }));
+  } catch (e) { console.warn("nominatim hotels", e.message); }
+  if (raw.length < 5) raw = raw.concat(await overpassHotels(lat, lon));
+  if (!raw.length) throw new HttpError(503, "Couldn't load hotels for this place right now. Please try again in a minute.");
+
+  const seen = new Set();
+  const hotels = raw
+    .filter((h) => h.name && !/^(hotel|hôtel|motel|lodge|guest ?house)$/i.test(h.name.trim()) && Number.isFinite(h.lat) && Number.isFinite(h.lon) && !seen.has(h.name.toLowerCase()) && seen.add(h.name.toLowerCase()))
+    .slice(0, 40)
+    .map((h) => ({ n: h.name, la: h.lat, lo: h.lon, a: [h.street, h.suburb].filter(Boolean).join(", ") || "Near city centre", stars: Number(h.stars) || null }));
+
+  const data = { place: { name: ad.city || ad.town || ad.village || ad.state_district || q, state: ad.state || "", country: ad.country || "", lat, lon }, hotels };
+  if (hotelCache.size > 500) hotelCache.clear();
+  hotelCache.set(key, { at: Date.now(), data });
+  return json(200, data);
+}
+
 // ---------- push subscriptions ----------
 async function pushSubscribe(req) {
   const { db, setCookies } = await requireUser(req);
@@ -508,6 +580,7 @@ const routes = [
   ["POST", /^\/best-card$/, bestCard],
   ["POST", /^\/ai\/chat$/, aiChat],
   ["POST", /^\/flights\/search$/, flightSearch],
+  ["GET", /^\/hotels\/search$/, hotelSearch],
   ["POST", /^\/push\/subscribe$/, pushSubscribe],
 ];
 
