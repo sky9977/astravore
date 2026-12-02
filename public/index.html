@@ -2669,7 +2669,7 @@ const _fx=fx;fx=function(){_fx.apply(this,arguments);try{init()}catch(e){console
 </script>
 <style id="hotel-full-hero">
 /* ===== Hotels: video plays behind the whole page; text slides in; content reveals on scroll ===== */
-.hbg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#0a0a0c}
+.hbg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#0a0a0c center/cover no-repeat}
 .hbg>.cx{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important}
 .hbg>.cx .gp{display:none!important}
 .hbg>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -2677,6 +2677,8 @@ const _fx=fx;fx=function(){_fx.apply(this,arguments);try{init()}catch(e){console
 body.hpage #app,body.hpage footer{position:relative;z-index:1}
 /* light theme: make cards solid enough to read over the video */
 [data-theme=light] body.hpage #app .card{background:rgba(255,255,255,.88)}
+[data-theme=light] body.hbgonly .hbg::after{background:rgba(246,246,248,.62)}
+body.hbgonly .hbg::after{background:rgba(0,0,0,.5)}
 .hfull{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:100svh;min-height:520px;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:8vh}
 .hcopy{max-width:880px;padding:0 20px;color:#fff;will-change:transform,opacity}
 .hcopy .hero{padding:0!important;margin:0!important;max-width:none!important}
@@ -2698,71 +2700,95 @@ body.hpage .hrv.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.hin,body.hpage .hrv{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}.hscroll{animation:none}}
 </style>
 <script>
-/* Every section page: fixed background video for the whole page, slide-in heading, scroll animations. */
+/* Every section page: its own full-page background video, slide-in heading, scroll animations.
+   The video layer switches the moment you tap a link or press Back (still image first, then video),
+   and videos start loading as soon as you point at / touch a link, so pages open instantly. */
 (function(){
- var bg=null,io=null,mo=null;
- var PAGES={hotels:{scene:'.cx.cxh',btn:'Find a hotel',target:'hc',label:'Hotels'},flights:{scene:'.cx.cxf',btn:'Find a flight',target:'ff',label:'Flights'}};
- // Every other section: its own themed real-life video (free Pexels clips in /media), button scrolls to the content.
- var VID={money:['wealth','money','mint','cash','score'],pay:['pay','upi'],cards:['cards','bills'],recharge:['recharge'],shop:['shop','store'],rewards:['rewards','loyalty'],trips:['trips'],rent:['rent'],garage:['garage'],ai:['assistant','advisor'],guard:['guard','security'],alerts:['alerts','notes'],city:['apps','help','profile','legal','privacy','terms']};
- var BTN={wealth:'See my money',money:'See my money',mint:'See plans',cash:'Check my offer',score:'See my score',pay:'Pay now',upi:'Pay now',cards:'Open my wallet',bills:'See my bills',recharge:'Pay a bill',shop:'Start shopping',store:'Browse the store',rewards:'See my rewards',loyalty:'See my points',trips:'See my trips',rent:'Pay rent',garage:'See my vehicles',assistant:'Ask Swiype',advisor:'Find my card',guard:'Check my tokens',security:'See settings',alerts:'See alerts',notes:'See insights',apps:'Explore apps',help:'Get help',profile:'Open settings',legal:'Read more',privacy:'Read more',terms:'Read more'};
- Object.keys(VID).forEach(function(v){VID[v].forEach(function(pg){if(!PAGES[pg])PAGES[pg]={video:'/media/'+v+'.mp4',btn:BTN[pg]||'Explore',label:pg}})});
- function cur(){return PAGES[(location.hash||'').slice(1)]||null}
- function onHotels(){return !!cur()}
- function cleanup(){
-  document.body.classList.remove('hpage');
-  if(bg){bg.remove();bg=null}
-  if(io){io.disconnect();io=null}
-  if(mo){mo.disconnect();mo=null}
+ var bg=null,bgPage='',io=null,mo=null,cache={},order=[];
+ var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var PAGES={hotels:{scene:'.cx.cxh',btn:'Find a hotel',target:'hc',label:'Hotels',poster:'/media/hotel-1.jpg'},flights:{scene:'.cx.cxf',btn:'Find a flight',target:'ff',label:'Flights',poster:'/media/flights.jpg'}};
+ // One different real-life video per page (free Pexels clips): /media/<page>.mp4 + /media/posters/<page>.jpg
+ var BTN={wealth:'See my money',money:'See my money',mint:'See plans',cash:'Check my offer',score:'See my score',pay:'Pay now',upi:'Pay now',cards:'Open my wallet',bills:'See my bills',recharge:'Pay a bill',shop:'Start shopping',store:'Browse the store',rewards:'See my rewards',loyalty:'See my points',trips:'See my trips',rent:'Pay rent',garage:'See my vehicles',assistant:'Ask Swiype',advisor:'Find my card',guard:'Check my tokens',security:'See settings',alerts:'See alerts',notes:'See insights',apps:'Explore apps',help:'Get help',profile:'Open settings',legal:'Read more',privacy:'Read more',terms:'Read more',home:''};
+ Object.keys(BTN).forEach(function(pg){PAGES[pg]={video:'/media/'+pg+'.mp4',poster:'/media/posters/'+pg+'.jpg',btn:BTN[pg],label:pg,bgOnly:pg==='home'}});
+ function pageOf(h){return String(h||'').replace(/^.*#/,'').split(/[?&/]/)[0]}
+ function cur(){return PAGES[pageOf(location.hash)]||null}
+ // a ready-to-play video element per page, kept for the last few pages visited/pointed at
+ function vidFor(pg){
+  var c=PAGES[pg];if(!c||!c.video)return null;
+  if(cache[pg])return cache[pg];
+  var v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
+  v.setAttribute('playsinline','');v.setAttribute('muted','');v.poster=c.poster;v.preload=RM?'metadata':'auto';v.src=c.video;
+  cache[pg]=v;order.push(pg);
+  while(order.length>5){var old=order.shift();if(old!==bgPage&&cache[old]){cache[old].removeAttribute('src');cache[old].load();delete cache[old]}}
+  return v;
  }
+ function warm(pg){var c=PAGES[pg];if(!c)return;if(c.poster)(new Image()).src=c.poster;if(c.video)vidFor(pg)}
+ // show the right background immediately for the page in the address bar
+ function setBg(){
+  var pg=pageOf(location.hash),c=PAGES[pg];
+  if(!c){dropBg();return}
+  if(bg&&bgPage===pg)return;
+  if(!bg){bg=document.createElement('div');bg.className='hbg';bg.setAttribute('aria-hidden','true');document.body.insertBefore(bg,document.body.firstChild)}
+  var prev=bg.firstChild;while(bg.firstChild){var n=bg.firstChild;if(n.tagName==='VIDEO')n.pause();bg.removeChild(n)}
+  document.body.classList.toggle('hbgonly',!!c.bgOnly);bgPage=pg;bg.style.backgroundImage=c.poster?'url("'+c.poster+'")':'';
+  document.body.classList.add('hpage');
+  if(c.video){var v=vidFor(pg);try{v.currentTime=0}catch(e){}bg.appendChild(v);if(!RM){var p=v.play();if(p&&p.catch)p.catch(function(){})}}
+ }
+ function dropBg(){
+  document.body.classList.remove('hpage','hbgonly');
+  if(bg){[].forEach.call(bg.querySelectorAll('video'),function(v){v.pause()});bg.remove();bg=null;bgPage=''}
+ }
+ function stopObs(){if(io){io.disconnect();io=null}if(mo){mo.disconnect();mo=null}}
  function reveal(el){if(!el||el.classList.contains('hrv'))return;el.classList.add('hrv');io&&io.observe(el)}
  function build(){
-  if(!onHotels()){cleanup();return}
-  var app=document.getElementById('app');if(!app||app.querySelector('.hfull'))return;
-  var cfg=cur(),hero=app.querySelector(':scope > .hero');
-  var cx=cfg.scene?app.querySelector(cfg.scene):null;
-  if(!hero||(cfg.scene&&!cx))return;
-  if(!cx){cx=document.createElement('video');cx.muted=true;cx.defaultMuted=true;cx.loop=true;cx.autoplay=true;cx.playsInline=true;cx.setAttribute('playsinline','');cx.setAttribute('muted','');cx.preload='auto';cx.src=cfg.video;
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches){cx.autoplay=false;cx.preload='metadata'}}
-  cleanup();
-  document.body.classList.add('hpage');
-  // 1) video layer fixed behind the whole page
-  bg=document.createElement('div');bg.className='hbg';bg.setAttribute('aria-hidden','true');bg.appendChild(cx);document.body.insertBefore(bg,document.body.firstChild);
-  if(cx.tagName==='VIDEO'&&cx.autoplay){var pp=cx.play();if(pp&&pp.catch)pp.catch(function(){})}
-  // 2) remove the feature chips and the card
+  var cfg=cur();if(!cfg){stopObs();dropBg();return}
+  setBg();
+  var app=document.getElementById('app');if(!app||app.querySelector('.hfull')||app.dataset.hbuilt===location.hash&&cfg.bgOnly)return;
+  var hero=app.querySelector(':scope > .hero');
+  if(cfg.scene){var cx=app.querySelector(cfg.scene);if(!cx||!hero)return;while(bg.firstChild)bg.removeChild(bg.firstChild);bg.appendChild(cx)}
+  stopObs();
+  io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:cfg.scene?.12:.01,rootMargin:'0px 0px -6% 0px'});
+  if(cfg.bgOnly){app.dataset.hbuilt=location.hash;[].forEach.call(app.children,function(el){if(el.tagName!=='FOOTER')reveal(el)});return}
+  if(!hero)return;
+  // remove the feature chips and the decorative card
   var fs=app.querySelector(':scope > .fstrip');if(fs)fs.remove();
   [].forEach.call(app.querySelectorAll(':scope > .stage, :scope > .fan'),function(e){e.remove()});
-  // 3) full-screen opening with slide-in text
+  // full-screen opening with slide-in text
   var wrap=document.createElement('section');wrap.className='hfull';wrap.setAttribute('aria-label',cfg.label);
   var copy=document.createElement('div');copy.className='hcopy';
   var h1=hero.querySelector('h1'),p=hero.querySelector('p');
-  if(h1){h1.classList.add('hin');h1.style.animationDelay='.15s'}
-  if(p){p.classList.add('hin');p.style.animationDelay='.45s'}
-  var go=document.createElement('button');go.type='button';go.className='hgo hin';go.style.animationDelay='.75s';go.textContent=cfg.btn+' ↓';
-  go.onclick=function(){var t=cfg.target?document.getElementById(cfg.target):null;t=t&&t.closest('.card')||t||(wrap.nextElementSibling);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};
+  if(h1){h1.classList.add('hin');h1.style.animationDelay='.1s'}
+  if(p){p.classList.add('hin');p.style.animationDelay='.3s'}
+  var go=document.createElement('button');go.type='button';go.className='hgo hin';go.style.animationDelay='.5s';go.textContent=(cfg.btn||'Explore')+' ↓';
+  go.onclick=function(){var t=cfg.target?document.getElementById(cfg.target):null;t=t&&t.closest('.card')||t||wrap.nextElementSibling;if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};
   copy.appendChild(hero);copy.appendChild(go);wrap.appendChild(copy);
   var cue=document.createElement('div');cue.className='hscroll';cue.textContent='Scroll';wrap.appendChild(cue);
   app.insertBefore(wrap,app.firstChild);
   var pt=parseFloat(getComputedStyle(app).paddingTop)||0;if(pt>0)wrap.style.marginTop=(-pt)+'px';
-  // 4) scroll animations: content slides up as it comes into view
-  io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:cfg.scene?.12:.01,rootMargin:'0px 0px -6% 0px'});
+  // scroll animations: content slides up as it comes into view
   if(cfg.scene)[].forEach.call(app.querySelectorAll(':scope > .w > .card, #hr .card, #fr .card'),reveal);
   else [].forEach.call(app.children,function(el){if(el===wrap||el.tagName==='FOOTER')return;var cs=el.querySelectorAll(':scope > .card');if(cs.length)[].forEach.call(cs,reveal);else reveal(el)});
   var hr=document.getElementById('hr')||document.getElementById('fr');
-  if(hr){mo=new MutationObserver(function(){[].forEach.call(hr.querySelectorAll('.card'),reveal)});mo.observe(hr,{childList:true,subtree:true})}
+  if(cfg.scene&&hr){mo=new MutationObserver(function(){[].forEach.call(hr.querySelectorAll('.card'),reveal)});mo.observe(hr,{childList:true,subtree:true})}
   onScroll();
  }
  // heading drifts up and fades as you scroll down
  function onScroll(){
-  if(!document.body.classList.contains('hpage'))return;
-  var c=document.querySelector('.hcopy');if(!c)return;
+  var c=document.querySelector('.hcopy');if(!c||!document.body.classList.contains('hpage'))return;
   var y=Math.max(0,window.scrollY),h=window.innerHeight||1,k=Math.min(1,y/(h*.7));
   c.style.transform='translateY('+(-y*.35)+'px)';c.style.opacity=String(1-k);
   var cue=document.querySelector('.hscroll');if(cue)cue.style.opacity=String(Math.max(0,1-y/120));
  }
  addEventListener('scroll',function(){requestAnimationFrame(onScroll)},{passive:true});
+ // start loading a page's video the moment a link to it is pointed at, touched or focused
+ function onIntent(e){var a=e.target&&e.target.closest&&e.target.closest('a[href*="#"]');if(a)warm(pageOf(a.getAttribute('href')))}
+ document.addEventListener('pointerover',onIntent,{passive:true});
+ document.addEventListener('touchstart',onIntent,{passive:true});
+ document.addEventListener('focusin',onIntent);
  new MutationObserver(function(){clearTimeout(build.t);build.t=setTimeout(build,0)}).observe(document.getElementById('app')||document.body,{childList:true});
- addEventListener('hashchange',function(){if(!onHotels())cleanup();setTimeout(build,50)});
- setTimeout(build,600);
+ addEventListener('hashchange',function(){var a=document.getElementById('app');if(a)delete a.dataset.hbuilt;setBg();setTimeout(build,30)});
+ addEventListener('popstate',setBg);
+ setBg();setTimeout(build,600);
 })();
 </script>
 <script src="/js/live.js" defer></script>
