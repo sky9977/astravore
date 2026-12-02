@@ -2668,50 +2668,86 @@ const _fx=fx;fx=function(){_fx.apply(this,arguments);try{init()}catch(e){console
 })();
 </script>
 <style id="hotel-full-hero">
-/* ===== Hotels: full-screen hotel visual with a glass panel on top ===== */
-.hfull{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:100svh;min-height:560px;overflow:hidden;isolation:isolate;margin-bottom:28px}
-.hfull>.cx.cxh{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important}
-.hfull::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:linear-gradient(to bottom,rgba(0,0,0,.45),rgba(0,0,0,.08) 30%,rgba(0,0,0,.12) 65%,var(--bg) 100%)}
-.hfull>.cx .gp.a1{left:24px!important;right:auto!important;top:auto!important;bottom:96px!important;z-index:4}
-.hfull>.cx .gp.a2{right:24px!important;left:auto!important;top:auto!important;bottom:96px!important;z-index:4}
-.hglass{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-46%);width:min(760px,calc(100vw - 32px));
-  padding:34px 34px 30px;border-radius:28px;text-align:center;color:#fff;
-  background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.08));
-  border:1px solid rgba(255,255,255,.32);box-shadow:0 24px 60px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35);
-  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
-.hglass .hero{padding:0!important;margin:0!important;max-width:none!important}
-.hglass .hero h1{color:#fff!important;margin:0!important;text-shadow:0 4px 30px rgba(0,0,0,.35)}
-.hglass .hero h1 *{color:#fff!important}
-.hglass .hero p{color:rgba(255,255,255,.92)!important;margin:12px 0 0!important;font-size:17px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
-.hglass .fstrip{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 0!important;padding:0!important;max-width:none!important}
-.hglass .fstrip span{color:#fff!important;background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.34)!important;
-  border-radius:999px;padding:8px 14px;font-size:13px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.hglass .hgo{margin-top:22px;border-radius:999px;padding:11px 22px;font:600 14px system-ui;cursor:pointer;border:1px solid #fff;background:#fff;color:#111}
-.hglass .hgo:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media (max-width:860px){.hfull{min-height:600px}.hglass{padding:24px 18px 22px;top:52%}.hglass .hero p{font-size:15px}
-  .hfull>.cx .gp.a1,.hfull>.cx .gp.a2{bottom:72px!important}.hfull>.cx .gp.a2{display:none}}
-@media (prefers-reduced-transparency:reduce){.hglass{background:rgba(20,20,24,.82);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* ===== Hotels: video plays behind the whole page; text slides in; content reveals on scroll ===== */
+.hbg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#0a0a0c}
+.hbg>.cx.cxh{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+.hbg>.cx .gp{display:none!important}
+.hbg::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.50),rgba(0,0,0,.18) 35%,rgba(0,0,0,.45) 75%,rgba(0,0,0,.70))}
+body.hpage #app,body.hpage footer{position:relative;z-index:1}
+.hfull{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:100svh;min-height:520px;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:8vh}
+.hcopy{max-width:880px;padding:0 20px;color:#fff;will-change:transform,opacity}
+.hcopy .hero{padding:0!important;margin:0!important;max-width:none!important}
+.hcopy .hero h1,.hcopy .hero h1 *{color:#fff!important;text-shadow:0 6px 40px rgba(0,0,0,.45)}
+.hcopy .hero h1{margin:0!important}
+.hcopy .hero p{color:rgba(255,255,255,.92)!important;margin:16px 0 0!important;font-size:18px;text-shadow:0 2px 16px rgba(0,0,0,.5)}
+.hgo{margin-top:28px;border-radius:999px;padding:12px 24px;font:600 14px system-ui;cursor:pointer;border:1px solid #fff;background:#fff;color:#111;transition:transform .2s}
+.hgo:hover{transform:translateY(-2px)}
+.hgo:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hscroll{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);color:rgba(255,255,255,.8);font:600 11px system-ui;letter-spacing:.18em;text-transform:uppercase;animation:hbob 2s ease-in-out infinite}
+@keyframes hbob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+/* slide-in on open: each line slides up in turn */
+.hin{opacity:0;transform:translateY(46px);animation:hslide .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes hslide{to{opacity:1;transform:none}}
+/* reveal on scroll */
+body.hpage .hrv{opacity:0;transform:translateY(60px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+body.hpage .hrv.on{opacity:1;transform:none}
+@media (max-width:860px){.hcopy .hero p{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.hin,body.hpage .hrv{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}.hscroll{animation:none}}
 </style>
 <script>
-/* Hotels page: move the hotel visual into a full-screen layer and the heading + feature chips into a glass panel on top. */
+/* Hotels page: fixed background video for the whole page, slide-in heading, scroll animations. */
 (function(){
- function build(){
-  if((location.hash||'').slice(1)!=='hotels')return;
-  var app=document.getElementById('app');if(!app||app.querySelector('.hfull'))return;
-  var cx=app.querySelector('.cx.cxh'),hero=app.querySelector(':scope > .hero'),fs=app.querySelector(':scope > .fstrip');
-  if(!cx||!hero)return;
-  var wrap=document.createElement('section');wrap.className='hfull';wrap.setAttribute('aria-label','Hotels');
-  var glass=document.createElement('div');glass.className='hglass';
-  glass.appendChild(hero);if(fs)glass.appendChild(fs);
-  var go=document.createElement('button');go.type='button';go.className='hgo';go.textContent='Find a hotel ↓';
-  go.onclick=function(){var t=document.getElementById('hc');(t&&t.closest('.card')||t||app).scrollIntoView({behavior:'smooth',block:'start'})};
-  glass.appendChild(go);
-  app.insertBefore(wrap,app.firstChild);wrap.appendChild(cx);wrap.appendChild(glass);
-  var pt=parseFloat(getComputedStyle(app).paddingTop)||0;if(pt>0)wrap.style.marginTop=(-pt)+'px';
+ var bg=null,io=null,mo=null;
+ function onHotels(){return (location.hash||'').slice(1)==='hotels'}
+ function cleanup(){
+  document.body.classList.remove('hpage');
+  if(bg){bg.remove();bg=null}
+  if(io){io.disconnect();io=null}
+  if(mo){mo.disconnect();mo=null}
  }
+ function reveal(el){if(!el||el.classList.contains('hrv'))return;el.classList.add('hrv');io&&io.observe(el)}
+ function build(){
+  if(!onHotels()){cleanup();return}
+  var app=document.getElementById('app');if(!app||app.querySelector('.hfull'))return;
+  var cx=app.querySelector('.cx.cxh'),hero=app.querySelector(':scope > .hero');
+  if(!cx||!hero)return;
+  cleanup();
+  document.body.classList.add('hpage');
+  // 1) video layer fixed behind the whole page
+  bg=document.createElement('div');bg.className='hbg';bg.setAttribute('aria-hidden','true');bg.appendChild(cx);document.body.insertBefore(bg,document.body.firstChild);
+  // 2) remove the feature chips and the card
+  var fs=app.querySelector(':scope > .fstrip');if(fs)fs.remove();
+  var st=app.querySelector(':scope > .stage');if(st)st.remove();
+  // 3) full-screen opening with slide-in text
+  var wrap=document.createElement('section');wrap.className='hfull';wrap.setAttribute('aria-label','Hotels');
+  var copy=document.createElement('div');copy.className='hcopy';
+  var h1=hero.querySelector('h1'),p=hero.querySelector('p');
+  if(h1){h1.classList.add('hin');h1.style.animationDelay='.15s'}
+  if(p){p.classList.add('hin');p.style.animationDelay='.45s'}
+  var go=document.createElement('button');go.type='button';go.className='hgo hin';go.style.animationDelay='.75s';go.textContent='Find a hotel ↓';
+  go.onclick=function(){var t=document.getElementById('hc');(t&&t.closest('.card')||t||app).scrollIntoView({behavior:'smooth',block:'start'})};
+  copy.appendChild(hero);copy.appendChild(go);wrap.appendChild(copy);
+  var cue=document.createElement('div');cue.className='hscroll';cue.textContent='Scroll';wrap.appendChild(cue);
+  app.insertBefore(wrap,app.firstChild);
+  var pt=parseFloat(getComputedStyle(app).paddingTop)||0;if(pt>0)wrap.style.marginTop=(-pt)+'px';
+  // 4) scroll animations: content slides up as it comes into view
+  io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  [].forEach.call(app.querySelectorAll(':scope > .w > .card, #hr .card'),reveal);
+  var hr=document.getElementById('hr');
+  if(hr){mo=new MutationObserver(function(){[].forEach.call(hr.querySelectorAll('.card'),reveal)});mo.observe(hr,{childList:true,subtree:true})}
+  onScroll();
+ }
+ // heading drifts up and fades as you scroll down
+ function onScroll(){
+  if(!document.body.classList.contains('hpage'))return;
+  var c=document.querySelector('.hcopy');if(!c)return;
+  var y=Math.max(0,window.scrollY),h=window.innerHeight||1,k=Math.min(1,y/(h*.7));
+  c.style.transform='translateY('+(-y*.35)+'px)';c.style.opacity=String(1-k);
+  var cue=document.querySelector('.hscroll');if(cue)cue.style.opacity=String(Math.max(0,1-y/120));
+ }
+ addEventListener('scroll',function(){requestAnimationFrame(onScroll)},{passive:true});
  new MutationObserver(function(){clearTimeout(build.t);build.t=setTimeout(build,0)}).observe(document.getElementById('app')||document.body,{childList:true});
- addEventListener('hashchange',function(){setTimeout(build,50)});
+ addEventListener('hashchange',function(){if(!onHotels())cleanup();setTimeout(build,50)});
  setTimeout(build,600);
 })();
 </script>
