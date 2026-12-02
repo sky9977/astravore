@@ -1,0 +1,12 @@
+node_modules
+.netlify
+.vercel
+.env
+.env.*
+*.backup
+.DS_Store
+/OperationX
+/Swipit_fixed_7.html
+/js
+/css
+/scripts

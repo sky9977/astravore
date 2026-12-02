@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<title>Swipit Admin</title>
+<style>
+  :root{--bg:#0b0b0f;--card:#15151b;--line:#26262e;--ink:#f2f2f5;--mut:#9a9aa5;--acc:#e8e8ee;--ok:#3ccf91;--bad:#ff6b6b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,11,15,.92);backdrop-filter:blur(8px);z-index:2}
+  header b{font-size:18px;letter-spacing:.01em} header a{color:var(--mut);text-decoration:none;font-size:14px} header a:hover{color:var(--ink)}
+  main{max-width:1180px;margin:0 auto;padding:28px}
+  h2{font-size:20px;margin:34px 0 14px} .mut{color:var(--mut)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .tile .n{font:700 28px/1.1 system-ui;margin-top:6px;font-variant-numeric:tabular-nums}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em} tr.off td{opacity:.45}
+  button,.btn{font:600 13px system-ui;border-radius:10px;border:1px solid var(--line);background:#22222a;color:var(--ink);padding:8px 14px;cursor:pointer}
+  button.pri{background:var(--acc);color:#111;border-color:var(--acc)} button.danger{color:var(--bad)} button:disabled{opacity:.5;cursor:default}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  form .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+  input,select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#0f0f14;color:var(--ink);font:inherit}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .sp{justify-content:space-between}
+  .msg{min-height:20px;margin-top:10px;font-size:14px} .msg.err{color:var(--bad)} .msg.ok{color:var(--ok)}
+  .center{max-width:460px;margin:12vh auto;text-align:center}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+</style>
+</head>
+<body>
+<header><b>Swipit Admin</b><a href="/#home">← Back to Swipit</a></header>
+<main id="app"><p class="mut">Loading…</p></main>
+<script src="/js/admin.js" defer></script>
+</body>
+</html>

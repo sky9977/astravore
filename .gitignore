@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+*.backup
+.vercel
+.netlify
+.env
+.env*
