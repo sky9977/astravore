@@ -1,0 +1,36 @@
+{
+  "appId": "in.swipit.app",
+  "appName": "Swipit",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "server": {
+    "url": "https://swipit.in",
+    "cleartext": false,
+    "errorPath": "index.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#000000",
+    "scheme": "Swipit"
+  },
+  "android": {
+    "backgroundColor": "#000000",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#000000",
+      "showSpinner": false,
+      "launchAutoHide": true
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#000000",
+      "overlaysWebView": false
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
