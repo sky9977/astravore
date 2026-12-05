@@ -6,6 +6,8 @@
 //
 // skin: which of the four card visuals in the frontend to use (amex | inf | vis | ico).
 
+import { CARDS } from "./cards.mjs";
+
 export const CATEGORIES = ["flight", "hotel", "shop", "dine", "fuel", "bills", "grocery", "other"];
 
 export const CATALOG = [
@@ -59,6 +61,20 @@ export const CATALOG = [
     rates: { flight: 1.5, hotel: 1.5, shop: 1.5, dine: 1.5, fuel: 0, bills: 0.5, grocery: 1.5, other: 1.5 },
     merchant: {}, perks: ["Lifetime free", "1.5% forex markup", "Points never expire"] },
 ];
+
+// Cards that exist in the full card database (cards.mjs) but not in the list
+// above are added here, so they can be saved to a wallet and used by the
+// best-card engine. Their rates come straight from cards.mjs.
+for (const c of CARDS) {
+  if (CATALOG.some((x) => x.id === c.id)) continue;
+  const R = c.rates;
+  CATALOG.push({
+    id: c.id, issuer: c.issuer, name: c.name, network: c.network, skin: c.skin, fee: c.fees.annual,
+    rates: { flight: R.travel.r, hotel: R.travel.r, shop: R.shopOnline.r, dine: Math.round(((R.dineOnline.r + R.dineOffline.r) / 2) * 100) / 100,
+             fuel: 0, bills: R.subs.r, grocery: R.grocery.r, other: R.other.r },
+    merchant: {}, perks: [c.rewards.earnText.split(". ")[0], c.lounge.note, `${c.forex}% forex markup`].filter(Boolean).slice(0, 3),
+  });
+}
 
 // Sample merchant offers. Replace with a live offers feed before launch.
 export const OFFERS = [

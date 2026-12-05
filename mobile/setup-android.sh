@@ -11,4 +11,4 @@ SM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
   "platforms;android-37.0" \
   "emulator" \
   "system-images;android-36.1;google_apis_playstore;arm64-v8a" \
-  && echo && echo "✓ Android tools installed. Go back to Claude and type: done"
+  && echo && echo "✓ Android tools installed. Go back to the chat and type: done"

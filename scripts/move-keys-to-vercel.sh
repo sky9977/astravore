@@ -21,4 +21,4 @@ put DUFFEL_ACCESS_TOKEN "$(from_netlify DUFFEL_ACCESS_TOKEN)"
 put VAPID_PRIVATE_KEY   "$(grep '^VAPID_PRIVATE_KEY=' .env 2>/dev/null | cut -d= -f2-)"
 put CRON_SECRET         "$(openssl rand -hex 24)"
 echo
-echo "Done: $ok saved, $bad failed. Go back to Claude and type: done"
+echo "Done: $ok saved, $bad failed. Go back to the chat and type: done"

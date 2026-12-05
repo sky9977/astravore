@@ -15,19 +15,19 @@ publish a new app version when the icon, name or phone features change.
 ### One-time setup
 1. Go to https://play.google.com/console and sign up for a developer account
    ($25 once). Google checks your identity; this can take a few days.
-2. Make an **upload key** (it proves updates come from you). Ask Claude:
-   "make the Android upload key". Claude runs the command, and **you** type the
+2. Make an **upload key** (it proves updates come from you). Ask your developer to
+   "make the Android upload key". They run the command, and **you** type the
    password. Keep the key file and the password safe. If you lose them, you
    can't update the app.
 
 ### Each release
-1. Ask Claude: "build the Android release". You get a file called
+1. Ask your developer to "build the Android release". You get a file called
    `app-release.aab`.
 2. In Play Console, click **Create app**. Name it Swipit, choose
    App / Free, and accept the declarations.
 3. Fill in **Store listing**:
    - short and full description
-   - the 512×512 icon (`android/app/src/main/res/` has all sizes; ask Claude
+   - the 512×512 icon (`android/app/src/main/res/` has all sizes; ask your developer
      for the 512 one)
    - at least 2 phone screenshots
 4. Fill in **App content**:
@@ -55,7 +55,7 @@ publish a new app version when the icon, name or phone features change.
    Apple ID.
 
 ### Each release
-1. Ask Claude: "open the iPhone project". Xcode opens `ios/App/App.xcodeproj`.
+1. Ask your developer to "open the iPhone project". Xcode opens `ios/App/App.xcodeproj`.
 2. Click **App** in the left list, open **Signing & Capabilities**, and
    choose your **Team**.
 3. At the top, choose **Any iOS Device (arm64)**, then from the menu choose
@@ -71,7 +71,7 @@ publish a new app version when the icon, name or phone features change.
 6. Click **Submit for Review** (usually 1–3 days).
 
 > Apple can reject apps that are "just a website" (guideline 4.2). If that
-> happens, ask Claude to add phone-only features, such as push notifications,
+> happens, add phone-only features, such as push notifications,
 > Face ID lock, or the share sheet, and resubmit.
 
 ---

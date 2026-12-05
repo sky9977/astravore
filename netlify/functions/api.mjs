@@ -11,6 +11,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { CATALOG, CATEGORIES, OFFERS, catalogById } from "../lib/catalog.mjs";
 import { rankCards } from "../lib/engine.mjs";
 import { loadOffers, clearOffersCache, fromRow } from "../lib/offers.mjs";
+import { loadCards, searchCards, cardMeta } from "../lib/cardstore.mjs";
 import { HttpError, assertSameSiteWrite, cookie, json, parseCookies, readJson, str } from "../lib/http.mjs";
 
 const env = (k) => (typeof Netlify !== "undefined" ? Netlify.env.get(k) : process.env[k]) || "";
@@ -559,6 +560,19 @@ const routes = [
     const m = new URL(req.url).searchParams.get("merchant");
     const all = accountsOn() ? await loadOffers(sb()) : OFFERS;
     return json(200, { offers: m ? all.filter((o) => o.merchant.toLowerCase() === m.toLowerCase()) : all });
+  }],
+  // Card database for Compare Your Cards. Public, read-only, no personal data.
+  ["GET", /^\/card-db$/, async (req) => {
+    const sp = new URL(req.url).searchParams;
+    const f = { q: str(sp.get("q"), 80), issuer: str(sp.get("issuer"), 40), network: str(sp.get("network"), 20), tag: str(sp.get("tag"), 30) };
+    const { cards, source } = await loadCards(accountsOn() ? sb() : null);
+    return json(200, { meta: cardMeta(source), cards: searchCards(cards, f) }, [["Cache-Control", "public, max-age=300"]]);
+  }],
+  ["GET", /^\/card-db\/([a-z0-9-]{3,40})$/, async (req, id) => {
+    const { cards, source } = await loadCards(accountsOn() ? sb() : null);
+    const card = cards.find((c) => c.id === id);
+    if (!card) throw new HttpError(404, "Card not found.");
+    return json(200, { meta: cardMeta(source), card });
   }],
   ["POST", /^\/auth\/signup$/, authSignup],
   ["POST", /^\/auth\/login$/, authLogin],

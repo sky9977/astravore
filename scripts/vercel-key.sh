@@ -13,7 +13,7 @@ fi
 VC="npx --yes vercel@latest"
 if printf '%s' "$K" | $VC env add "$NAME" production >/dev/null 2>&1 \
    || { $VC env rm "$NAME" production -y >/dev/null 2>&1; printf '%s' "$K" | $VC env add "$NAME" production >/dev/null 2>&1; }; then
-  echo "✓ $NAME saved to Vercel (${#K} characters). Tell Claude: done"
+  echo "✓ $NAME saved to Vercel (${#K} characters). Go back to the chat and type: done"
 else
   echo "✗ Could not save $NAME. Is Vercel logged in? Run: npx vercel@latest login"
 fi

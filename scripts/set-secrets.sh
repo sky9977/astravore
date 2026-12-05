@@ -39,4 +39,4 @@ VP=$(grep '^VAPID_PRIVATE_KEY=' .env 2>/dev/null | cut -d= -f2-)
 [ -n "$VP" ] && npx --yes netlify-cli env:set VAPID_PRIVATE_KEY "$VP" >/dev/null 2>&1 && echo && echo "  ✓ Push key saved"
 unset KEY VP
 echo
-echo "All done. Go back to Claude and type: done"
+echo "All done. Go back to the chat and type: done"

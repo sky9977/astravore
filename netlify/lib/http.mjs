@@ -7,7 +7,7 @@ export const SECURITY_HEADERS = {
 
 export function json(status, body, extraHeaders) {
   const h = new Headers({ "Content-Type": "application/json; charset=utf-8", ...SECURITY_HEADERS });
-  if (extraHeaders) for (const [k, v] of extraHeaders) h.append(k, v);
+  if (extraHeaders) for (const [k, v] of extraHeaders) k.toLowerCase() === "set-cookie" ? h.append(k, v) : h.set(k, v);
   return new Response(JSON.stringify(body), { status, headers: h });
 }
 
